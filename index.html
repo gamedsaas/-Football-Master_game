@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Quiz Master (140 ข้อ) - gamekung01</title>
+    <style>
+        :root {
+            --primary: #0f2027;
+            --secondary: #203a43;
+            --accent: #2c5364;
+            --success: #2ec4b6;
+            --wrong: #e71d36;
+            --light: #f8f9fa;
+            --gold: #ffd700;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, 'Prompt';
+            background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        /* ลายน้ำพื้นหลัง */
+        body::before {
+            content: "gamekung01";
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 8vw;
+            font-weight: bold;
+            color: rgba(255, 255, 255, 0.03);
+            pointer-events: none;
+            z-index: 0;
+            white-space: nowrap;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            text-align: center;
+            box-sizing: border-box;
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-top: 0;
+            font-size: 24px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        /* เมนูหน้าแรก */
+        .menu-screen {
+            display: block;
+        }
+        .menu-btn {
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 15px 0;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .menu-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+            background: var(--accent);
+        }
+        .menu-btn span.badge {
+            background: var(--gold);
+            color: #000;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        /* หน้าเล่นเกม */
+        .quiz-screen {
+            display: none;
+        }
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* กล่องคำใบ้ */
+        .hint-box {
+            background: #f1f5f9;
+            border-left: 5px solid var(--secondary);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: left;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .hint-item {
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        .hint-item strong {
+            color: var(--secondary);
+        }
+        .country-badge {
+            display: inline-block;
+            background: #e2e8f0;
+            color: #475569;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        /* ตารางตัวเลือก */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        @media(min-width: 480px) {
+            .options-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        .btn-option {
+            background-color: var(--light);
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #1e293b;
+        }
+        .btn-option:hover {
+            background-color: #edf2f7;
+            border-color: #cbd5e1;
+            transform: translateY(-2px);
+        }
+        .btn-option.correct {
+            background-color: var(--success) !important;
+            border-color: var(--success) !important;
+            color: white;
+        }
+        .btn-option.incorrect {
+            background-color: var(--wrong) !important;
+            border-color: var(--wrong) !important;
+            color: white;
+        }
+        .btn-option:disabled {
+            pointer-events: none;
+        }
+
+        /* ปุ่มควบคุม */
+        .control-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 14px 40px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+            margin: 0 auto;
+            transition: background 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .control-btn:hover {
+            background-color: var(--secondary);
+        }
+
+        /* หน้าสรุปผล */
+        .result-screen {
+            display: none;
+        }
+        .result-screen h2 {
+            font-size: 32px;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        .action-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 25px;
+        }
+        .btn-next-mode {
+            background-color: var(--gold);
+            color: #000;
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255, 215, 0, 0.4);
+        }
+        .btn-home {
+            background-color: #cbd5e1;
+            color: #334155;
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .watermark-credit {
+            font-size: 11px;
+            color: #aaa;
+            text-align: right;
+            margin-top: 15px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        
+        <!-- ================= หน้าหลัก / เลือกโหมด ================= -->
+        <div id="menu-screen" class="menu-screen">
+            <h1 style="border:none; margin-bottom:5px;">⚽ Football Master Quiz ⚽</h1>
+            <p style="color:#666; margin-bottom:30px;">ยินดีต้อนรับสู่สุดยอดควิซฟุตบอลรวม 140 ข้อ</p>
+            
+            <button class="menu-btn" onclick="initQuiz('hints')">
+                <span>1. ทายชื่อนักเตะจากคำใบ้</span>
+                <span class="badge">100 ข้อ</span>
+            </button>
+            <button class="menu-btn" onclick="initQuiz('numbers')">
+                <span>2. แบบทดสอบ: ทายเบอร์เสื้อ</span>
+                <span class="badge">20 ข้อ</span>
+            </button>
+            <button class="menu-btn" onclick="initQuiz('teams')">
+                <span>3. แบบทดสอบ: ทายสโมสร</span>
+                <span class="badge">20 ข้อ</span>
+            </button>
+        </div>
+
+        <!-- ================= หน้าเล่นเกมควิซ ================= -->
+        <div id="quiz-screen" class="quiz-screen">
+            <div class="score-board">
+                <span id="question-number">ข้อที่: 1/100</span>
+                <span id="score-display">คะแนน: 0</span>
+            </div>
+            <h1 id="mode-title">คำถาม</h1>
+            
+            <div class="hint-box" id="hint-box-container">
+                <!-- เนื้อหาคำใบ้จะเปลี่ยนไปตามโหมด -->
+                <div id="hint-content-area"></div>
+            </div>
+
+            <div class="options-grid" id="options-container"></div>
+
+            <button id="next-button" class="control-btn" onclick="nextQuestion()">ข้อถัดไป ➔</button>
+        </div>
+
+        <!-- ================= หน้าสรุปผลคะแนน ================= -->
+        <div id="result-screen" class="result-screen">
+            <h2 id="result-title">จบการทดสอบ! 🎉</h2>
+            <p style="font-size: 18px; color:#555;" id="result-sub">สถิติของคุณ</p>
+            <p style="font-size: 22px; margin: 20px 0;">ได้คะแนนไป <strong id="final-score" style="color: var(--success); font-size: 40px;">0</strong> / <span id="total-score-pool">0</span> คะแนน</p>
+            <p id="feedback-text" style="font-weight: bold; color: var(--secondary); font-size: 16px; min-height: 40px;"></p>
+            
+            <div class="action-btns">
+                <button id="btn-next-flow" class="btn-next-mode" onclick="goToNextFlow()">ทายต่อ ➔</button>
+                <button class="btn-home" onclick="backToHome()">กลับหน้าหลัก</button>
+            </div>
+        </div>
+
+        <!-- เครดิตท้ายกล่อง -->
+        <div class="watermark-credit">Created by gamekung01</div>
+    </div>
+
+    <script>
+        // ================= คลังข้อมูล 140 ข้อแยกตามโหมด =================
+        
+        // 1. โหมดคำใบ้ 100 ข้อ (50 ข้อแรกจากอันเดิม + 50 ข้อใหม่ระดับท็อป/ตำนาน)
+        const hintsData = [
+            // 50 ข้อแรก
+            { body: "รอยสักเต็มแขนซ้ายและขาซ้าย มักผูกเชือกรองเท้าอย่างประณีตด้วยเท้าซ้าย", feature: "เจ้าของบัลลงดอร์มากที่สุดในประวัติศาสตร์ ได้แชมป์โลกปี 2022", country: "อาร์เจนตินา", correct: "Lionel Messi", options: ["Cristiano Ronaldo", "Neymar Jr.", "Diego Maradona"] },
+            { body: "กล้ามเนื้อร่างกายสมบูรณ์แบบ (Fat 7%) ท่าดีใจกระโดดหมุนตัวสลัดแขน 'SIUUU'", feature: "จอมถล่มประตูสูงสุดตลอดกาล ยอดดาวยิงหมายเลข 7 ผู้อยู่เหนือกาลเวลา", country: "โปรตุเกส", correct: "Cristiano Ronaldo", options: ["Luis Figo", "Kylian Mbappé", "Eusébio"] },
+            { body: "ทรงผมแอฟโฟรหนานุ่ม เคราครึ้มสีเข้ม วิ่งเร็วและใช้ข้อเท้าซ้ายฉีกกองหลัง", feature: "ราชาแห่งอียิปต์ บูชาเกมรุกฝั่งขวา พาทีมลิเวอร์พูลคว้าแชมป์พรีเมียร์ลีกในรอบ 30 ปี", country: "อียิปต์", correct: "Mohamed Salah", options: ["Sadio Mané", "Riyad Mahrez", "Didier Drogba"] },
+            { body: "รูปร่างสูงใหญ่ราวกับยักษ์ ทรงผมสีบลอนด์ทองมัดจุก (ทรงแมนบัน)", feature: "เครื่องจักรผลิตสกอร์ยุคปัจจุบัน ยิงถล่มทลายทำลายสถิติพรีเมียร์ลีกตั้งปีแรก", country: "นอร์เวย์", correct: "Erling Haaland", options: ["Zlatan Ibrahimović", "Harry Kane", "Robert Lewandowski"] },
+            { body: "รอยยิ้มเห็นฟันหน้าอันเป็นเอกลักษณ์ ทรงผมดัดลอนยาวและสายรัดผม ชอบเต้นแซมบ้า", feature: "พ่อมดลูกหนังผู้เล่นฟุตบอลด้วยความสุขและรอยยิ้ม คว้าแชมป์โลกและบัลลงดอร์", country: "บราซิล", correct: "Ronaldinho", options: ["Neymar Jr.", "Kaka", "Ronaldo R9"] },
+            { body: "หัวล้านตรงกลาง (ทรงไข่ดาวในฟุตบอลโลก 2002) มีพละกำลังขาที่ทรงพลังและหนามาก", feature: "โล้นทองคำ กองหน้าที่สมบูรณ์แบบที่สุดในโลก สปีดต้นและการสับขาหลอกเป็นตำนาน", country: "บราซิล", correct: "Ronaldo R9", options: ["Romário", "Ronaldinho", "Pelé"] },
+            { body: "ส่วนสูงเพียง 165 ซม. แต่ช่วงล่างหนาแน่น ล้มยาก ใช้มือปัดบอลทำประตูได้", feature: "หัตถ์พระเจ้า (Hand of God) และประตูโซโล่ครึ่งสนามในตำนานฟุตบอลโลก 1986", country: "อาร์เจนตินา", correct: "Diego Maradona", options: ["Lionel Messi", "Mario Kempes", "Gabriel Batistuta"] },
+            { body: "ราชาฟุตบอลผู้สวมเสื้อหมายเลข 10 ยุคคลาสสิก แข็งแกร่งและคล่องแคล่วเกินยุคสมัย", feature: "นักเตะคนเดียวในโลกที่คว้าแชมป์ฟุตบอลโลกได้ถึง 3 สมัย", country: "บราซิล", correct: "Pelé", options: ["Garrincha", "Zico", "Ronaldo R9"] },
+            { body: "ศิลาหน้าหล่อ หัวล้านเลี่ยน ท่าไม้ตายคือกดสูตรหมุนตัว 360 องศา (Roulette)", feature: "ตำนานจอมทัพหมายเลข 10 แชมป์โลก 1998 ผู้จบอาชีพด้วยการเอาหัวโขกหน้าอกคู่แข่ง", country: "ฝรั่งเศส", correct: "Zinedine Zidane", options: ["Michel Platini", "Thierry Henry", "Franck Ribéry"] },
+            { body: "หน้าตาหล่อเหลาราวกับเทพบุตร ทรงผมเรียบเนียน ร่างกายผอมเพรียวและวิ่งตัวตรง", feature: "ผีแดงคริสเตียน กองกลางตัวรุกมาดนิ่งผู้คว้าบัลลงดอร์ปี 2007 กับเอซี มิลาน", country: "บราซิล", correct: "Kaka", options: ["Neymar Jr.", "Rivaldo", "Ronaldinho"] },
+            { body: "รอยสักเต็มตัว มีอักษรคำว่า 'Family' ย้อมผมเปลี่ยนสีบ่อย เจาะหูสองข้าง", feature: "แนวรุกพรสวรรค์สายเทคนิค ลีลาแพรวพราว ย้ายทีมด้วยค่าตัวสถิติโลก", country: "บราซิล", correct: "Neymar Jr.", options: ["Vinícius Jr.", "Ronaldinho", "Antony"] },
+            { body: "หน้ากากนินจาเต่า สปีดความเร็วระดับนรกสั่ง วิ่งฉีกกองหลังเป็นชิ้นๆ", feature: "ประธานเป้ ดาวยิงยุคใหม่ผู้ทำแฮตทริกในนัดชิงชนะเลิศฟุตบอลโลก 2022", country: "ฝรั่งเศส", correct: "Kylian Mbappé", options: ["Thierry Henry", "Karim Benzema", "Ousmane Dembélé"] },
+            { body: "สายตาแหลมคมดั่งเหยี่ยว ทรงผมเรียบแปล้ วิ่งช้าแต่การจ่ายบอลไซด์ก้อยแม่นเหมือนจับวาง", feature: "จอมทัพสมองเพชรผู้พาเรอัล มาดริด คว้าแชมป์ UCL นับไม่ถ้วนและได้บัลลงดอร์ปี 2018", country: "โครเอเชีย", correct: "Luka Modrić", options: ["Ivan Rakitić", "Toni Kroos", "Kevin De Bruyne"] },
+            { body: "ผิวขาวซีด ทรงผมเรียบง่าย มักจะหน้าแดงเวลาวิ่งเหนื่อยๆ ร่างกายดูธรรมดาแต่สมองอัจฉริยะ", feature: "คิงเคฟ ยอดกองกลางผู้ส่งบอลทะลุช่องและครอสบอลได้แม่นยำที่สุดในพรีเมียร์ลีก", country: "เบลเยียม", correct: "Kevin De Bruyne", options: ["Eden Hazard", "Romelu Lukaku", "Toni Kroos"] },
+            { body: "หน้าตาดูง่วงนอนตลอดเวลา ทรงผมเรียบเนี้ยบ จ่ายบอลนิ่มนวลเหมือนเต้นบัลเลต์", feature: "ศาสตราจารย์แห่งเยอรมัน ยอดกองกลางผู้ไม่เคยจ่ายบอลพลาด แขวนสตั๊ดหลังจบยูโร 2024", country: "เยอรมนี", correct: "Toni Kroos", options: ["Mesut Özil", "Bastian Schweinsteiger", "Thomas Müller"] },
+            { body: "ความสูง 195 ซม. จมูกโด่งเป็นเอกลักษณ์ ร่างกายเหนียวแน่นเพราะฝึกศิลปะป้องกันตัว (เทควันโด)", feature: "พระเจ้าแห่งวงการฟุตบอล ผู้ยิงประตูมหัศจรรย์ได้ทุกรูปแบบและเล่นจนอายุหลักสี่", country: "สวีเดน", correct: "Zlatan Ibrahimović", options: ["Erling Haaland", "Henrik Larsson", "Robert Lewandowski"] },
+            { body: "ความเร็วปลายเท้าจัดจ้าน มักเอาถุงเท้าลงมาต่ำโชว์สนับแข้งเล็กๆ ลิ้นชอบจุกปากเวลาเลี้ยงบอล", feature: "คิงอองรี ตำนานดาวยิงไร้พ่ายของอาร์เซนอล ผู้ทำประตูด้วยการเอียงตัวแปเล่นทาง", country: "ฝรั่งเศส", correct: "Thierry Henry", options: ["Kylian Mbappé", "Nicolas Anelka", "David Trezeguet"] },
+            { body: "ขาสั้น ทรงผมสั้นเกรียน รูปร่างหนาเตี้ย ล่ำบึ้ก เท้าซ้ายมีพลังทำลายล้างสูงสุด", feature: "ฉายา 'ตีนระเบิด' แบ็กซ้ายจอมบุกผู้ยิงฟรีคิกกล้วยหอมไซด์โค้งงอเหลือเชื่อใส่ฝรั่งเศส", country: "บราซิล", correct: "Roberto Carlos", options: ["Cafu", "Marcelo", "Dani Alves"] },
+            { body: "ผมบลอนด์ยาวสลวย แผงหลังมาดผู้นำตัวจริง ดุดัน แข็งแกร่ง เสียบสกัดแม่นยำ", feature: "เอล กัปตาโน่ ตำนานกองหลังกัปตันทีมเรอัล มาดริด ผู้ชอบขึ้นมาโหม่งประตูนาทีบาป (90+3)", country: "สเปน", correct: "Sergio Ramos", options: ["Carles Puyol", "Gerard Piqué", "Xabi Alonso"] },
+            { body: "ผมหยิกฟูสีเข้มหนาแน่น กัปตันทีมผู้ไม่เคยยอมแพ้ รูปร่างล่ำสันทุ่มเททุกจังหวะ", feature: "หัวใจแนวรับผู้ภักดีของบาร์เซโลนา สัญลักษณ์แห่งความดุดันและสปิริตนักกีฬา", country: "สเปน", correct: "Carles Puyol", options: ["Sergio Ramos", "Gerard Piqué", "Diego Godín"] },
+            { body: "หน้าตาหล่อคม ข้อมือมักพันผ้าล็อกสีขาว แววตาดุดัน ทรงผมยาวมัดเรียบร้อย", feature: "เอล กาตาดอร์ กองหน้าดาวยิงสูงสุดตลอดกาลทีมชาติอุรุกวัย เลื่องชื่อเรื่องการพุ่งโหม่ง", country: "อุรุกวัย", correct: "Edinson Cavani", options: ["Luis Suárez", "Diego Forlán", "Darwin Núñez"] },
+            { body: "ชอบฉลองประตูด้วยการกางแขนบินเป็นเครื่องบิน (หรือนกอินทรี) หน้าตาคมเข้ม", feature: "กองหน้าผู้จบสกอร์ได้คมกริบที่สุดในยุค 2000 แชมป์ยูโร 2004 และดาวยิงสูงสุดโปรตุเกสยุคนั้น", country: "โปรตุเกส", correct: "Pedro Pauleta", options: ["Cristiano Ronaldo", "Nuno Gomes", "Luís Figo"] },
+            { body: "ฟันกระต่ายคู่หน้า ดวงตาเจ้าเล่ห์ ชอบเอามือป้องหูหรือจูบข้อมือและนิ้วมือเวลาดีใจ", feature: "หม่อมกัด กองหน้าอัจฉริยะผู้เคยคว้าดาวซัลโวยุโรป ยิงคม คล่องแคล่ว และมีวีรกรรมใช้ฟันงับคู่แข่ง", country: "อุรุกวัย", correct: "Luis Suárez", options: ["Edinson Cavani", "Diego Forlán", "Radamel Falcao"] },
+            { body: "ผมสีทองยาวสลวย มีสายรัดผม ยิ้มสวย ดวงตาสีฟ้าใส", feature: "ยอดกองหน้าผู้คว้ารางวัลนักเตะยอดเยี่ยมฟุตบอลโลก 2010 ด้วยลูกยิงไกลส่ายๆ สะท้านโลกันตร์", country: "อุรุกวัย", correct: "Diego Forlán", options: ["Luis Suárez", "Edinson Cavani", "Álvaro Recoba"] },
+            { body: "ตัวเล็ก ปราดเปรียว ทรงผมสั้นเนี้ยบ การหมุนตัวจ่ายบอลแคบๆ ทำได้ดีที่สุด", feature: "ห้องเครื่องสมองเพชรผู้เป็นแกนหลักระบบ ติกิ-ตากา ของบาร์เซโลนาและทีมชาติสเปนยุคทอง", country: "สเปน", correct: "Xavi Hernandez", options: ["Andrés Iniesta", "Sergio Busquets", "Cesc Fàbregas"] },
+            { body: "รูปร่างค่อนข้างผอม ผิวขาวซีด หัวเถิกเล็กน้อย ท่าดีใจวิ่งกางแขนแบบเรียบง่าย", feature: "พ่อมดผู้ยิงประตูชัยในนัดชิงชนะเลิศฟุตบอลโลก 2010 พาชาติบ้านเกิดคว้าแชมป์โลกครั้งแรก", country: "สเปน", correct: "Andrés Iniesta", options: ["Xavi Hernandez", "David Silva", "Santi Cazorla"] },
+            { body: "นัยน์ตาสีเขียว ทรงผมสั้นดูดี เจ้าของท่าดีใจสไลด์เข่าแล้วชูนิ้วชี้ขึ้นฟ้า", feature: "เอล นินโญ่ กองหน้าแก้มแดงความเร็วสูง ขวัญใจเดอะค็อปและแฟนบอลทั่วโลก ยุคพีคไม่มีใครหยุดได้", country: "สเปน", correct: "Fernando Torres", options: ["David Villa", "Raúl González", "Alvaro Morata"] },
+            { body: "เคราสวยงาม ทรงผมเรียบร้อย รูปร่างสมส่วน วิ่งช้าแต่การวางบอลยาวระดับมิลลิเมตร", feature: "คุณชายแห่งวงการลูกหนัง กองกลางผู้คว้าแชมป์โลกและ UCL กับทั้งลิเวอร์พูลและเรอัล มาดริด", country: "สเปน", correct: "Xabi Alonso", options: ["Mikel Arteta", "Sergio Busquets", "Cesc Fàbregas"] },
+            { body: "รูปร่างสูงใหญ่ แขนยาว ข้อมือเหนียวแน่น ท่าดีใจกระโดดชกหมัดขู่คู่แข่ง", feature: "หนึ่งในผู้รักษาประตูที่ดีที่สุดในประวัติศาสตร์ กัปตันทีมผู้ชูถ้วยแชมป์โลก 2006", country: "อิตาลี", correct: "Gianluigi Buffon", options: ["Iker Casillas", "Manuel Neuer", "Dino Zoff"] },
+            { body: "ดุดัน แข็งแกร่ง เสียบสกัดแม่นยำ ร่างเล็กแต่กระโดดสูงทดแทนส่วนสูง", feature: "กองหลังคนล่าสุดที่สามารถคว้ารางวัลบัลลงดอร์มาครองได้สำเร็จ หลังพาทีมคว้าแชมป์โลก 2006", country: "อิตาลี", correct: "Fabio Cannavaro", options: ["Alessandro Nesta", "Paolo Maldini", "Giorgio Chiellini"] },
+            { body: "หน้าตาหล่อคม ผมยาวสลวย สวมเสื้อเบอร์ 3 ฝั่งซ้ายตลอดกาล ยืนตำแหน่งไร้ที่ติ", feature: "สัญลักษณ์แห่งความซื่อสัตย์และเกมรับระดับโลก เล่นให้เอซี มิลานสโมสรเดียวเกือบ 25 ปี", country: "อิตาลี", correct: "Paolo Maldini", options: ["Alessandro Nesta", "Fabio Cannavaro", "Franco Baresi"] },
+            { body: "ผมยาวหยักศกสีเข้ม เจ้าของท่าดีใจคาบคอกกางแขนและยิงฟรีคิกท่าผีเสื้อ", feature: "เจ้าชายหมาป่า ตำนานผู้ซื่อสัตย์และจงรักภักดี ลงเล่นให้สโมสรโรม่าเพียงทีมเดียวในชีวิต", country: "อิตาลี", correct: "Francesco Totti", options: ["Alessandro Del Piero", "Roberto Baggio", "Andrea Pirlo"] },
+            { body: "ไว้เคราดกหนาสีเข้ม ทรงผมเซอร์ๆ แววตานิ่งสงบ เดินเล่นในสนามแต่จ่ายบอลคมกริบ", feature: "ศิลปินลูกหนังขนานแท้ ยอดมิดฟิลด์จอมเตะฟรีคิกผู้เล่นฟุตบอลด้วยสไตล์เรียบหรูคลาสสิก", country: "อิตาลี", correct: "Andrea Pirlo", options: ["Francesco Totti", "Gennaro Gattuso", "Daniele De Rossi"] },
+            { body: "ทรงผมเปียหลังม้าอันเป็นเอกลักษณ์ (Divine Ponytail) แววตาดูเศร้าสร้อย", feature: "ยอดนักเตะอัจฉริยะผู้โชคร้าย ยิงจุดโทษข้ามคานในนัดชิงฟุตบอลโลก 1994 ทำให้อิตาลีพลาดแชมป์", country: "อิตาลี", correct: "Roberto Baggio", options: ["Alessandro Del Piero", "Francesco Totti", "Gianfranco Zola"] },
+            { body: "รูปร่างผอม ทรงผมสั้น หน้าตาคม เจ้าของฉายา 'เอล ปิสโตเลโร่'", feature: "เจ้าชายแห่งมาดริด กัปตันหมายเลข 7 ผู้เป็นตำนานดาวยิงก่อนยุคคริสเตียโน โรนัลโด", country: "สเปน", correct: "Raúl González", options: ["Fernando Torres", "David Villa", "Morientes"] },
+            { body: "ส่วนสูง 193 ซม. แขนขายาว ปฏิกิริยาเซฟด้วยเท้าที่ยอดเยี่ยม ชอบออกมาเล่นนอกกรอบเขตโทษ", feature: "ผู้ปฏิวัติวงการผู้รักษาประตูสู่ตำแหน่ง 'Sweeper-Keeper' กัปตันทีมชุดแชมป์โลก 2014", country: "เยอรมนี", correct: "Manuel Neuer", options: ["Oliver Kahn", "Marc-André ter Stegen", "Jens Lehmann"] },
+            { body: "หน้าตาดุดันราวกับยักษ์ถมึงทึง ทรงผมสีบลอนด์ทองตื่นตัวตลอดเวลา ชอบวากวาดนิ้วสั่งกองหลัง", feature: "ฉายา 'คิงคอง' ผู้รักษาประตูจอมโหดผู้พาทีมบาเยิร์นและเยอรมันเข้าชิงแชมป์โลก 2002", country: "เยอรมนี", correct: "Oliver Kahn", options: ["Manuel Neuer", "Sepp Maier", "Jens Lehmann"] },
+            { body: "รูปร่างผอมสูง ทรงผมธรรมดา ดูไม่แข็งแกร่งแต่สัญชาตญาณในกรอบเขตโทษคมกริบ", feature: "ราชาแห่งฟุตบอลโลก จอมโหม่งพังประตู ผู้ครองสถิติดาวยิงสูงสุดตลอดกาลของฟุตบอลโลกที่ 16 ประตู", country: "เยอรมนี", correct: "Miroslav Klose", options: ["Gerd Müller", "Thomas Müller", "Lukas Podolski"] },
+            { body: "ใบหน้ายิ้มแย้ม รูปร่างผอมแห้ง ถุงเท้าชอบร่นลงมาต่ำ แย่งบอลเก่งแบบงงๆ", feature: "ฉายา 'จอมมึน' แข้งสารพัดประโยชน์ที่หาตำแหน่งทำประตูและแอสซิสต์ในทัวร์นาเมนต์ใหญ่ได้เสมอ", country: "เยอรมนี", correct: "Thomas Müller", options: ["Miroslav Klose", "Mario Götze", "Bastian Schweinsteiger"] },
+            { body: "หน้าตาดี ทรงผมเซ็ตเป๊ะปังตลอด 90 นาที แผ่นหลังตรง วิ่งด้วยท่าทางสง่างาม", feature: "สุภาพบุรุษลูกหนัง อดีตกัปตันทีมชาติอังกฤษผู้มีชื่อเสียงระดับโลกจากการยิงฟรีคิกไซด์โค้ง", country: "อังกฤษ", correct: "David Beckham", options: ["Steven Gerrard", "Frank Lampard", "Michael Owen"] },
+            { body: "ร่างกายกำยำล่ำสัน ต้นขาทรงพลัง แววตาดุดันไม่ยอมแพ้ ท่าดีใจสไลด์เข่าสะใจสุดขีด", feature: "สตีวี่จี ยอดกัปตันทีมไดนาโมผู้ขับเคลื่อนลิเวอร์พูลคว้าแชมป์ UCL ปาฏิหาริย์ที่อิสตันบูลปี 2005", country: "อังกฤษ", correct: "Steven Gerrard", options: ["Frank Lampard", "Paul Scholes", "David Beckham"] },
+            { body: "รูปร่างหนา แข็งแกร่ง วิ่งไม่มีหมดสิทธิ์ จอมสอดขึ้นมายิงจากแถวสอง", feature: "ตำนานกองกลางผู้ทำประตูสูงสุดตลอดกาลของสโมสรเชลซี ยอดนักเตะไอคิวสูงไอคอนแห่งสแตมฟอร์ด บริดจ์", country: "อังกฤษ", correct: "Frank Lampard", options: ["Steven Gerrard", "Paul Scholes", "John Terry"] },
+            { body: "ตัวเล็ก ผมสีแดงเพลิง ตัวเตี้ย มักไม่ค่อยยุ่งสื่อสารกับใครในสนาม", feature: "มัจจุราชผมแดง กองกลางผู้วางบอลสั้นยาวแม่นยำดั่งจับวางที่ ซีเนดีน ซีดาน ยังยกย่องว่าเก่งที่สุด", country: "อังกฤษ", correct: "Paul Scholes", options: ["Ryan Giggs", "David Beckham", "Roy Keane"] },
+            { body: "รูปร่างล่ำหนาเหมือนนักมวย ปราดเปรียว ดุดัน วิ่งชนกองหลังกระจุย", feature: "เด็กนรก/สุกรโลกันตร์ ดาวยิงสูงสุดตลอดกาลของแมนเชสเตอร์ ยูไนเต็ด ผู้ทำประตูได้ตั้งแต่ดาวรุ่งยันแก่", country: "อังกฤษ", correct: "Wayne Rooney", options: ["Michael Owen", "Harry Kane", "Alan Shearer"] },
+            { body: "ตัวเล็ก ความเร็วจัดจ้านดั่งจรวด ทรงผมสั้น หน้าตาละอ่อน", feature: "เบบี้โกล เจ้าของรางวัลบัลลงดอร์ที่อายุน้อยที่สุดคนหนึ่ง สปีดความเร็วฉีกกองหลังอาร์เจนตินาปี 1998", country: "อังกฤษ", correct: "Michael Owen", options: ["Wayne Rooney", "Alan Shearer", "Robbie Fowler"] },
+            { body: "รูปร่างสูงใหญ่ แข็งแรง ทรงผมสั้น ขาขวาหนักหน่วง ท่าดีใจวิ่งชูมือขวาหนึ่งข้างขึ้นฟ้า", feature: "ฮอตช็อต ยอดดาวยิงผู้ครองสถิติดล่มประตูสูงสุดตลอดกาลของพรีเมียร์ลีกอังกฤษ (260 ประตู)", country: "อังกฤษ", correct: "Alan Shearer", options: ["Teddy Sheringham", "Andy Cole", "Harry Kane"] },
+            { body: "ส่วนสูงพอดิบพอดี ดวงตาคมเข้ม ทรงผมเนี้ยบ มีท่าดีใจกระโดดชกลมเป็นเอกลักษณ์", feature: "เอล ติเกร (ไอ้เสือร้าย) ยอดกองหน้าชาวโคลอมเบียผู้เคยระเบิดฟอร์มถล่มประตูจนเป็นที่ยำเกรงในยุโรป", country: "โคลอมเบีย", correct: "Radamel Falcao", options: ["James Rodríguez", "Carlos Valderrama", "Luis Díaz"] },
+            { body: "ดวงตาสีฟ้า ทรงผมสั้นสีบลอนด์เข้ม ใบหน้าจริงจัง ท่าดีใจสไลด์เข่ากอดอกซิกเนเจอร์", feature: "มหาเทพศูนย์หน้าผู้ยิงประตูเฉียบคม เป็นดาวซัลโวตลอดกาลทีมชาติอังกฤษและท็อตแนม ฮอตสเปอร์", country: "อังกฤษ", correct: "Harry Kane", options: ["Wayne Rooney", "Jamie Vardy", "Michael Owen"] },
+            { body: "ตัวเล็ก พริ้วไหว ทรงผมหยักศกสั้น นัยน์ตาสดใส มีทักษะการสลัดตัวประกบที่รวดเร็ว", feature: "เอล มาโก้ (พ่อมด) ยอดเพลย์เมกเกอร์ผู้พาทีมแมนเชสเตอร์ ซิตี้ ยุคเริ่มต้นคว้าความสำเร็จมากมาย", country: "สเปน", correct: "David Silva", options: ["Juan Mata", "Santi Cazorla", "Cesc Fàbregas"] },
+            { body: "รูปร่างผอม ทรงผมยาวปานกลางหน้าม้าปัดข้าง สวมเสื้อเบอร์ 11 ฝั่งซ้าย", feature: "ปีกพ่อมดผู้เล่นให้แมนเชสเตอร์ ยูไนเต็ด เพียงสโมสรเดียว คว้าแชมป์พรีเมียร์ลีกมากที่สุด 13 สมัย", country: "เวลส์", correct: "Ryan Giggs", options: ["Gareth Bale", "Aaron Ramsey", "Ian Rush"] },
+
+            // เพิ่มอีก 50 ข้อใหม่ (ข้อ 51-100)
+            { body: "ความเร็วระดับติดเทอร์โบ ขาซ้ายทรงพลัง ทรงผมยาวสลวยยุคแรก ก่อนตัดสั้นสไตล์สปอร์ต", feature: "พญาวานร ปีกขวาความเร็วแสงผู้ยิงจักรยานอากาศในนัดชิง UCL ช็อคโลก", country: "เวลส์", correct: "Gareth Bale", options: ["Ryan Giggs", "Aaron Ramsey", "Cristiano Ronaldo"] },
+            { body: "ส่วนสูง 191 ซม. ผมสีบรอนด์เทา/ทอง รอยสักเต็มแขนและแผ่นหลัง ใบหน้าคมเข้มมาดโมเดล", feature: "ดาวยิงมาดเท่ผู้พาฝรั่งเศสคว้าแชมป์โลก 2018 โดดเด่นทั้งลูกกลางอากาศและการยิงต่อจังหวะเดียว", country: "ฝรั่งเศส", correct: "Olivier Giroud", options: ["Karim Benzema", "Antoine Griezmann", "Alexandre Lacazette"] },
+            { body: "ตัวเล็ก คล่องแคล่ว ฟันหน้าเด่นชัด ทรงผมเปลี่ยนบ่อย มีท่าดีใจโทรศัพท์ 'Hotline Bling'", feature: "เอล กริซู ยอดตัวรุกอัจฉริยะกัปตันทีมแอตเลติโก มาดริด ผู้เป็นหัวใจเกมรุกของฝรั่งเศสยุคทอง", country: "ฝรั่งเศส", correct: "Antoine Griezmann", options: ["Kylian Mbappé", "Ousmane Dembélé", "Kingsley Coman"] },
+            { body: "ผ้าพันแผลที่มือขวาเป็นสัญญลักษณ์ ทรงผมตัดสั้น หน้าตาคม แววตาเยือกเย็น", feature: "ท่านประธานเบนซ์ ยอดกองหน้าผู้ระเบิดฟอร์มพาเรอัล มาดริด คว้าแชมป์และซิวบัลลงดอร์ปี 2022", country: "ฝรั่งเศส", correct: "Karim Benzema", options: ["Kylian Mbappé", "Olivier Giroud", "Thierry Henry"] },
+            { body: "ร่างกายแข็งแกร่งดั่งหินผา ผิวสีเข้ม สูงใหญ่ ท่าดีใจยืนกอดอกนิ่งๆ จ้องมองกล้อง", feature: "ยักษ์ใหญ่ใจดี กองหลังผู้รักษาความสะอาดแนวรับให้ลิเวอร์พูลจนได้รองแชมป์บัลลงดอร์", country: "เนเธอร์แลนด์", correct: "Virgil van Dijk", options: ["Matthijs de Ligt", "Nathan Aké", "Jaap Stam"] },
+            { body: "ดวงตาเบิกกว้างกลมโตเป็นเอกลักษณ์ ทรงผมสั้นเนี้ยบ จ่ายบอลคิลเลอร์พาสได้นุ่มนวลที่สุด", feature: "เทพปรือ เพลย์เมกเกอร์ตาเหยี่ยวผู้ทำสถิติแอสซิสต์ถล่มทลายและคว้าแชมป์โลก 2014", country: "เยอรมนี", correct: "Mesut Özil", options: ["Toni Kroos", "Mario Götze", "Marco Reus"] },
+            { body: "รูปร่างเล็ก ล่ำสัน ทรงผมโมฮอว์กหรือขัดใจแม่ ท่าดีใจเตะกลางอากาศดุดัน", feature: "ฉายา 'วิดัลนักรบ' กองกลางสายโหดผู้สู้ตายถวายหัวคว้าแชมป์โคปาอเมริกา 2 สมัยซ้อน", country: "ชิลี", correct: "Arturo Vidal", options: ["Alexis Sánchez", "Gary Medel", "Eduardo Vargas"] },
+            { body: "ตัวเล็กเตี้ย ล่ำ ขาแน่น ท่าดีใจกระโดดสไลด์เข่ากางแขนยิ้มกว้างกวนๆ", feature: "ชายเล็ก ยอดแนวรุกความเร็วสูงผู้ระเบิดฟอร์มการถล่มประตูจนเป็นตำนานกับอาร์เซนอล", country: "ชิลี", correct: "Alexis Sánchez", options: ["Arturo Vidal", "Eduardo Vargas", "Claudio Bravo"] },
+            { body: "ส่วนสูง 186 ซม. ขาขวาแม่นยำ ทรงผมเนี้ยบหรูหรา วางบอลยาวจนกองหลังต้องร้องขอชีวิต", feature: "คุณชายบาสเตียน มิดฟิลด์ระดับมันสมองที่เป็นดั่งหัวใจและจิตวิญญาณของบาเยิร์น มิวนิก", country: "เยอรมนี", correct: "Bastian Schweinsteiger", options: ["Toni Kroos", "Michael Ballack", "Philipp Lahm"] },
+            { body: "รูปร่างเล็กเตี้ย ทรงผมรองทรงธรรมดา มาดนิ่งเงียบสุภาพเรียบร้อย เล่นได้ทั้งแบ็กซ้ายและขวา", feature: "กัปตันทีมผู้สมบูรณ์แบบ แขวนสตั๊ดหลังพาทัพอินทรีเหล็กผงาดคว้าแชมป์โลกปี 2014", country: "เยอรมนี", correct: "Philipp Lahm", options: ["Bastian Schweinsteiger", "Mats Hummels", "Jerome Boateng"] },
+            { body: "ส่วนสูง 192 ซม. ผิวขาว ทรงผมเนี้ยบ ท่าดีใจกอดอกแล้วยกมือแสดงความสะใจ", feature: "เลวานดี้ เครื่องจักรสังหารประตูชาวโปแลนด์ เจ้าของสถิติยิง 5 ประตูภายในเวลา 9 นาที", country: "โปแลนด์", correct: "Robert Lewandowski", options: ["Erling Haaland", "Arkadiusz Milik", "Krzysztof Piątek"] },
+            { body: "หน้าตาหล่อเหลาสไตล์บอยแบนด์ ทรงผมอันเดอร์คัตเซ็ตสวยงาม โชคร้ายเจ็บบ่อยแต่อัจฉริยะ", feature: "หล่อเล็ก ไอคอนระดับตำนานผู้จงรักภักดีของดอร์ทมุนด์ ทักษะการเลี้ยงบอลและยิงประตูงดงาม", country: "เยอรมนี", correct: "Marco Reus", options: ["Mario Götze", "Thomas Müller", "Kai Havertz"] },
+            { body: "ตัวเล็ก รูปร่างผอมเพรียว หน้าตาคมเข้ม ท่าดีใจสไลด์เข่าแล้วทำท่าหัวใจด้วยนิ้วมือ", feature: "เอล ฟิเดโอ ปีกพ่อมดผู้มักยิงประตูในนัดชิงชนะเลิศรายการสำคัญให้อาร์เจนตินาเสมอ", country: "อาร์เจนตินา", correct: "Ángel Di María", options: ["Paulo Dybala", "Lautaro Martínez", "Sergio Agüero"] },
+            { body: "หน้าตาหล่อเหลาราวกับดาราหนัง ท่าดีใจเอามือปิดหน้ากาก (Dybala Mask)", feature: "เดอะ จิวเวล (พลอยเม็ดงาม) แนวรุกเท้าซ้ายพรสวรรค์สูงผู้มีลีลาการเล่นพลิ้วไหวคลาสสิก", country: "อาร์เจนตินา", correct: "Paulo Dybala", options: ["Ángel Di María", "Gonzalo Higuaín", "Mauro Icardi"] },
+            { body: "รูปร่างเตี้ย ล่ำ หนา แข็งแกร่ง บาลานซ์ร่างกายดีเยี่ยม วิ่งเบียดกองหลังล้มยาก", feature: "เอล กุน ดาวยิงสูงสุดตลอดกาลของแมนฯ ซิตี้ ผู้ยิงประตูนาทีบาปพาทีมคว้าแชมป์ลีกครั้งแรก", country: "อาร์เจนตินา", correct: "Sergio Agüero", options: ["Carlos Tevez", "Gonzalo Higuaín", "Lionel Messi"] },
+            { body: "รูปร่างหนา ตัน ผมถักสไตล์แอฟริกันดุดัน วิ่งชนกองหลังด้วยพละกำลังมหาศาล", feature: "เอล อปาเช่ กองหน้าสายดุผู้คว้าแชมป์พรีเมียร์ลีกกับทั้ง แมนฯ ยูไนเต็ด และ แมนฯ ซิตี้", country: "อาร์เจนตินา", correct: "Carlos Tevez", options: ["Sergio Agüero", "Gonzalo Higuaín", "Diego Milito"] },
+            { body: "ผิวเข้ม ตัวเล็กกะทัดรัด ทรงผมสั้นเกรียน รอยยิ้มฟันขาวใส วิ่งตัดเกมไม่มีเหนื่อย", feature: "เอ็นโกโล่ กองกลางผู้น่ารัก ผู้มีสโลแกน 'โลกมีน้ำ 70% ที่เหลือถูกคัฟเวอร์ด้วยกองกลางคนนี้'", country: "ฝรั่งเศส", correct: "N'Golo Kanté", options: ["Paul Pogba", "Blaise Matuidi", "Aurélien Tchouaméni"] },
+            { body: "รูปร่างสูงยาว ทรงผมสลักลายเปลี่ยนทุกสัปดาห์ มีท่าดีใจแด็บ (Dab) สุดฮิต", feature: "ป็อกบูม ยอดมิดฟิลด์พรสวรรค์ระดับจักรวาล ผู้ยิงไกลพังประตูในนัดชิงฟุตบอลโลก 2018", country: "ฝรั่งเศส", correct: "Paul Pogba", options: ["N'Golo Kanté", "Adrien Rabiot", "Corentin Tolisso"] },
+            { body: "ส่วนสูง 192 ซม. สวมเฮดการ์ด (หมวกกันน็อคป้องกันศีรษะ) ลงเล่นเป็นเอกลักษณ์เกือบตลอดอาชีพ", feature: "สุดยอดผู้รักษาประตูผู้สร้างสถิติคลีนชีตยาวนานที่สุดในพรีเมียร์ลีกกับเชลซี", country: "เช็ก", correct: "Petr Čech", options: ["Edwin van der Sar", "Peter Schmeichel", "David de Gea"] },
+            { body: "รูปร่างสูงโปร่ง แขนขายาว ปฏิกิริยาเซฟบนเส้นประตูเหลือเชื่อ ดึงหน้าและใช้เท้าเซฟบ่อย", feature: "เดเคอา ยอดนายทวารผู้คว้าผู้เล่นยอดเยี่ยมแห่งปีของแมนฯ ยูไนเต็ด ถึง 4 สมัย", country: "สเปน", correct: "David de Gea", options: ["Iker Casillas", "Victor Valdés", "Kepa Arrizabalaga"] },
+            { body: "รูปร่างกะทัดรัด ผู้นำมาดนิ่ง ตัวเล็กแต่ทางบอลดีเยี่ยม ชูถ้วยแชมป์โลกและยูโรจนครบ", feature: "ซานต์ อีเกร์ (นักบุญอีเกร์) กัปตันทีมผู้รักษาประตูระดับตำนานของเรอัล มาดริดและสเปน", country: "สเปน", correct: "Iker Casillas", options: ["David de Gea", "Victor Valdés", "Pepe Reina"] },
+            { body: "รูปร่างผอมเพรียว สูงใหญ่ ทรงผมยาวปัดข้าง วิ่งลากเลื้อยฝั่งซ้ายงดงาม", feature: "พญาวานรยุคคลาสสิก ปีกซ้ายระดับตำนานของแมนฯ ยูไนเต็ด ผู้ครองใจแฟนบอลยุค 90", country: "เวลส์", correct: "Ryan Giggs", options: ["Gareth Bale", "Craig Bellamy", "Ian Rush"] },
+            { body: "ดุดัน มีรอยสักอักษรจีน เสียบสกัดรุนแรง แววตาน่ากลัวจนกองหน้าไม่กล้าสบตา", feature: "เปเป้ ปราการหลังสายโหดผู้เป็นคู่หูจับคู่กับ เซร์ฆิโอ ราโมส คว้าแชมป์ UCL ยิ่งใหญ่", country: "โปรตุเกส", correct: "Pepe", options: ["Ricardo Carvalho", "Rúben Dias", "José Fonte"] },
+            { body: "ส่วนสูง 188 ซม. ผมสีบลอนด์ทองสลวยยาวคลาสสิก ปลอกแขนกัปตันทีมสีเหลือง", feature: "เอล กัปตัน ยอดกองหลังผู้เป็นสัญลักษณ์ความซื่อสัตย์ของบาร์เซโลนา คุมแนวรับแข็งแกร่ง", country: "สเปน", correct: "Carles Puyol", options: ["Sergio Ramos", "Gerard Piqué", "Fernando Hierro"] },
+            { body: "รูปร่างสูงโปร่ง มาดนักธุรกิจ ทรงผมเซ็ตเรียบหรู กองหลังสายบิลด์อัพเกมจากแดนหลัง", feature: "ปิเก้ ปราการหลังระดับแชมป์โลกผู้ประสบความสำเร็จสูงสุดทั้งในระดับสโมสรและทีมชาติ", country: "สเปน", correct: "Gerard Piqué", options: ["Carles Puyol", "Sergio Ramos", "Jordi Alba"] },
+            { body: "ขาสั้น ตัวเล็ก ปราดเปรียว วิ่งเติมเกมรุกฝั่งซ้ายไม่หยุดหย่อน ทรงผมอันเดอร์คัตสั้น", feature: "แบ็กซ้ายความเร็วสูงผู้รู้ใจ ลิโอเนล เมสซี ที่สุด ประสานงานทำประตูให้บาร์เซโลนานับไม่ถ้วน", country: "สเปน", correct: "Jordi Alba", options: ["Marcelo", "Dani Alves", "Dani Carvajal"] },
+            { body: "รูปร่างเตี้ย ล่ำ มีรอยสักเต็มตัว ทรงผมเดรดล็อกขยับตามจังหวะวิ่ง เลี้ยงบอลพริ้ว", feature: "มาร์เซโล่ ยอดแบ็กซ้ายบราซิลเลียนผู้มีทักษะการควบคุมบอลและเลี้ยงกินตัวเก่งกาจราวกับกองหน้า", country: "บราซิล", correct: "Marcelo", options: ["Dani Alves", "Roberto Carlos", "Filipe Luís"] },
+            { body: "รูปร่างล่ำสัน ทรงผมสั้นเกรียน รอยสักแพรวพราว นักเตะผู้คว้าแชมป์เมเจอร์มากที่สุดในโลกคนหนึ่ง", feature: "แบ็กขวาจอมบุกผู้สร้างตำนานเกมรุกฝั่งขวาอันทรงพลังร่วมกับสโมสรบาร์เซโลนา", country: "บราซิล", correct: "Dani Alves", options: ["Cafu", "Marcelo", "Maicon"] },
+            { body: "ความสูง 170 ซม. ผิวขาว ทรงผมเนี้ยบ ท่าดีใจสไลด์เข่าแล้วชูมือสองข้างกางออก", feature: "เอล กาปิตาโน่ ห้องเครื่องอัจฉริยะกัปตันทีมแอตฯ มาดริด ผู้สู้ยิบตาในแดนกลาง", country: "สเปน", correct: "Koke", options: ["Gabi", "Saúl Ñíguez", "Marcos Llorente"] },
+            { body: "ส่วนสูง 191 ซม. ความเร็วจัดจ้าน ทรงผมโมฮอว์กสีทอง ยิงประตูเสร็จชอบถอดเสื้อโชว์กล้าม", feature: "บาโล ยอดกองหน้าอัจฉริยะอินดี้ ผู้ทำสองประตูใส่เยอรมันในยูโร 2012 แล้วยืนเบ่งกล้ามเป็นตำนาน", country: "อิตาลี", correct: "Mario Balotelli", options: ["Andrea Belotti", "Ciro Immobile", "Stephan El Shaarawy"] },
+            { body: "รูปร่างสมส่วน ทรงผมรองทรงธรรมดา นัยน์ตาเจ้าเล่ห์ มีสัญชาตญาณการพุ่งหาบอลยอดเยี่ยม", feature: "ชิชาริโต้ (ถั่วน้อย) ดาวยิงซูเปอร์ซับผู้ชอบทำประตูด้วยทุกส่วนของร่างกายรวมถึงใบหน้า", country: "เม็กซิโก", correct: "Chicharito", options: ["Raúl Jiménez", "Carlos Vela", "Giovani dos Santos"] },
+            { body: "ผิวเข้ม ตัวหนา แข็งแกร่ง บังบอลมิด ท่าดีใจทำท่าดีใจเป็นสิงโตคำราม", feature: "เดอปาย แนวรุกมาดเฟี้ยวผู้มีรอยสักรูปสิงโตเต็มแผ่นหลัง ทักษะการยิงประตูและฟรีคิกเฉียบคม", country: "เนเธอร์แลนด์", correct: "Memphis Depay", options: ["Robin van Persie", "Arjen Robben", "Wesley Sneijder"] },
+            { body: "ขาซ้ายมหัศจรรย์ ทรงผมสกินเฮด/ล้าน เลี้ยงตัดจากขวาเข้าในแล้วปั่นด้วยซ้ายท่ายาก", feature: "จรวดทางเรียบ นักเตะที่กองหลังทุกคนรู้ว่าเขาจะเล่นท่าไหน แต่ไม่มีใครเคยหยุดเขาได้เลย", country: "เนเธอร์แลนด์", correct: "Arjen Robben", options: ["Robin van Persie", "Wesley Sneijder", "Dirk Kuyt"] },
+            { body: "รูปร่างสมส่วน ทรงผมตั้งเท่ ขาซ้ายวอลเลย์ฟ้าผ่า ท่าดีใจกระโดดพุ่งหลาวกางแขนบิน", feature: "อาร์วีพี (RVP) เจ้าของลูกโหม่งบินได้ 'Flying Dutchman' ในฟุตบอลโลก 2014 อันลือลั่น", country: "เนเธอร์แลนด์", correct: "Robin van Persie", options: ["Arjen Robben", "Patrick Kluivert", "Ruud van Nistelrooy"] },
+            { body: "รูปร่างเตี้ย ล่ำ หนา ทรงผมโกนเกลียดสลับสั้น วางบอลยาวและยิงไกลทรงพลัง", feature: "จอมทัพร่างเล็กผู้ขับเคลื่อนเนเธอร์แลนด์เข้าชิงบอลโลก 2010 และพาอินเตอร์คว้าทริปเปิลแชมป์", country: "เนเธอร์แลนด์", correct: "Wesley Sneijder", options: ["Arjen Robben", "Rafael van der Vaart", "Mark van Bommel"] },
+            { body: "ส่วนสูง 188 ซม. รูปร่างสมส่วน ดุดันในกรอบเขตโทษ ท่าดีใจวิ่งชี้นิ้วขึ้นฟ้าสะใจ", feature: "พี่ม้า ยอดกองหน้าผู้เกิดมาเพื่อพังประตูในกรอบเขตโทษอย่างแท้จริง ระเบิดสกอร์ให้แมนฯ ยูไนเต็ด", country: "เนเธอร์แลนด์", correct: "Ruud van Nistelrooy", options: ["Robin van Persie", "Patrick Kluivert", "Roy Makaay"] },
+            { body: "รูปร่างสูงใหญ่ แขนยาว ปฏิกิริยาว่องไว ทรงผมบลอนด์ทองสั้น เป็นผู้นำในแดนหลัง", feature: "ยักษ์เดนส์ ยอดผู้รักษาประตูระดับตำนานผู้พาแมนฯ ยูไนเต็ด คว้าทริปเปิลแชมป์ปี 1999", country: "เดนมาร์ก", correct: "Peter Schmeichel", options: ["Kasper Schmeichel", "Edwin van der Sar", "Oliver Kahn"] },
+            { body: "ความสูง 197 ซม. แขนขายาวดั่งแมงมุม รูปร่างผอมเพรียว ใช้เท้าเซ็ตบอลนิ่งเงียบ", feature: "น้าซาร์ ยอดนายทวารผู้รักษาประตูมือหนึ่งชุดแชมป์ UCL ของทั้งอาแจ็กซ์และแมนฯ ยูไนเต็ด", country: "เนเธอร์แลนด์", correct: "Edwin van der Sar", options: ["Peter Schmeichel", "Petr Cech", "Maarten Stekelenburg"] },
+            { body: "ผิวเข้ม รูปร่างสูงใหญ่ ผมถักเดรดล็อกสีดำยาวสลวย แข็งแกร่งและเทคนิคสูง", feature: "พญาเสือโคร่ง ยอดมิดฟิลด์ฮาร์ดแมนผู้สวมแว่นตาลงเล่นฟุตบอลเป็นเอกลักษณ์หนึ่งเดียวในโลก", country: "เนเธอร์แลนด์", correct: "Edgar Davids", options: ["Clarence Seedorf", "Patrick Kluivert", "Ruud Gullit"] },
+            { body: "รูปร่างหนา แข็งแกร่ง ทรงผมสั้น ยิงไกลจากแถวสองแรงดั่งปืนใหญ่พังทลาย", feature: "มิดฟิลด์ไดนาโมผู้คว้าแชมป์ UCL กับ 3 สโมสรที่แตกต่างกัน (อาแจ็กซ์, เรอัล มาดริด, มิลาน)", country: "เนเธอร์แลนด์", correct: "Clarence Seedorf", options: ["Edgar Davids", "Ruud Gullit", "Frank Rijkaard"] },
+            { body: "รูปร่างสูงใหญ่ ผมถักเดรดล็อกหนาฟู หนวดครึ้ม เล่นได้ทุกตำแหน่งในสนาม", feature: "หนึ่งในสามทหารเสือเนเธอร์แลนด์ ยอดนักเตะผู้ครบเครื่องที่สุดในโลกและคว้าบัลลงดอร์ปี 1987", country: "เนเธอร์แลนด์", correct: "Ruud Gullit", options: ["Marco van Basten", "Frank Rijkaard", "Clarence Seedorf"] },
+            { body: "รูปร่างสูง สง่างาม ท่าทางการยิงประตูวอลเลย์หรือตีลังกาเหนือชั้นหมดจด", feature: "เพชฌฆาตพรายกระซิบ ยอดกองหน้าผู้คว้าบัลลงดอร์ 3 สมัย ก่อนโชคร้ายต้องเลิกเล่นไวเพราะเจ็บข้อเท้า", country: "เนเธอร์แลนด์", correct: "Marco van Basten", options: ["Ruud Gullit", "Frank Rijkaard", "Dennis Bergkamp"] },
+            { body: "ฉายา 'ไอซ์เบิร์ก' หน้าตานิ่งเฉย ทรงผมสั้นสีบลอนด์ สัมผัสบอลแรกนุ่มนวลที่สุดในโลก", feature: "ศิลปินลูกหนังผู้ยิงประตูหมุนตัวนิ่มๆ ใส่เดนมาร์กและนิวคาสเซิล เป็นตำนานไร้พ่ายอาร์เซนอล", country: "เนเธอร์แลนด์", correct: "Dennis Bergkamp", options: ["Marco van Basten", "Robin van Persie", "Patrick Kluivert"] },
+            { body: "ผิวสีเข้ม รูปร่างล่ำหนา ทรงผมสั้นเกรียน วิ่งเร็วปานจรวด ท่าดีใจเอามืออุดหูสองข้าง", feature: "ดาวยิงสัญชาตญาณสูงผู้พังประตูเป็นกอบเป็นกำให้ลียงและอาร์เซนอล โดดเด่นเรื่องความเร็วและการเข้าฮอส", country: "ฝรั่งเศส", correct: "Alexandre Lacazette", options: ["Olivier Giroud", "Karim Benzema", "Antoine Griezmann"] },
+            { body: "ตัวเล็ก ปราดเปรียว ผมหยิกฟูสีเข้มหนา วิ่งตะลุยฝั่งซ้ายดุดันไม่มีหมด", feature: "ฟูฟู่ แบ็กซ้ายจอมบุกผู้ย้ายจากไบรท์ตันมาแจ้งเกิดเต็มตัวกับเชลซี มีจุดเด่นที่ความทุ่มเท", country: "สเปน", correct: "Marc Cucurella", options: ["Jordi Alba", "José Gayà", "Alejandro Balde"] },
+            { body: "ผิวเข้ม รูปร่างหนา ทรงผมสกินเฮด สลักชื่อรอยสักลูกสาวไว้ที่แขน ตัดเกมดุดันแต่อ่อนโยน", feature: "มิดฟิลด์ตัวตัดเกมระดับโลกผู้เป็นฟันเฟืองสำคัญพาเรอัล มาดริด คว้าแชมป์ UCL 3 สมัยซ้อน", country: "บราซิล", correct: "Casemiro", options: ["Fernandinho", "Fabinho", "Fred"] },
+            { body: "หน้าตาหล่อเหลา ทรงผมสไตล์อันเดอร์คัตเซ็ตเนี้ยบ ถุงเท้าชอบร่นลงมาสั้นมากจนเห็นสนับแข้งจิ๋ว", feature: "ขวัญใจมหาชนชาวอังกฤษ เพลย์เมกเกอร์ค่าตัว 100 ล้านปอนด์ผู้คว้าทริปเปิลแชมป์กับแมนฯ ซิตี้", country: "อังกฤษ", correct: "Jack Grealish", options: ["Phil Foden", "Mason Mount", "James Maddison"] },
+            { body: "ตัวเล็ก ผิวขาว ทรงผมสั้นตัดเนี้ยบ ถนัดเท้าซ้าย เลี้ยงบอลเชื่องเท้าติดหนึบเหมือนเมสซี", feature: "เด็กระเบิดแห่งแมนเชสเตอร์ แนวรุกอัจฉริยะผู้เติบโตจากอคาเดมีแมนฯ ซิตี้จนคว้าผู้เล่นยอดเยี่ยม PFA", country: "อังกฤษ", correct: "Phil Foden", options: ["Jack Grealish", "Cole Palmer", "Bukayo Saka"] },
+            { body: "หน้าตานิ่งเฉยชา ท่าดีใจทำท่าหนาวสั่นกอดอก 'Cold Palmer' ยิงจุดโทษเยือกเย็น 100%", feature: "คิงโคล ยอดตัวรุกอัจฉริยะแบกเกมรุกเชลซี ยิงถล่มทลายและจ่ายบอลเหนือชั้นเฉียบคม", country: "อังกฤษ", correct: "Cole Palmer", options: ["Phil Foden", "Bukayo Saka", "Jack Grealish"] },
+            { body: "ผิวสีเข้ม รูปร่างสมส่วน ทรงผมสั้นหยิก ถนัดเท้าซ้าย ยิ้มแย้มแจ่มใสฉลองประตูด้วยท่ากอดอก", feature: "เด็กระเบิดผู้แบกเกมรุกฝั่งขวาให้อาร์เซนอลและทีมชาติอังกฤษ ยอดเยี่ยมทั้งการยิงและแอสซิสต์", country: "อังกฤษ", correct: "Bukayo Saka", options: ["Cole Palmer", "Marcus Rashford", "Jadon Sancho"] }
+        ];
+
+        // 2. โหมดทายเบอร์เสื้อนักเตะ (20 ข้อ)
+        const numbersData = [
+            { player: "Cristiano Ronaldo (ช่วงสร้างชื่อและพีคที่สุด)", correct: "เบอร์ 7", options: ["เบอร์ 9", "เบอร์ 10", "เบอร์ 11"] },
+            { player: "Lionel Messi (บาร์เซโลนาและทีมชาติอาร์เซนตินาชุดแชมป์โลก)", correct: "เบอร์ 10", options: ["เบอร์ 7", "เบอร์ 19", "เบอร์ 30"] },
+            { player: "Erling Haaland (แมนเชสเตอร์ ซิตี้)", correct: "เบอร์ 9", options: ["เบอร์ 7", "เบอร์ 10", "เบอร์ 11"] },
+            { player: "Kylian Mbappé (ทีมชาติฝรั่งเศส)", correct: "เบอร์ 10", options: ["เบอร์ 7", "เบอร์ 9", "เบอร์ 11"] },
+            { player: "Zinedine Zidane (เรอัล มาดริด)", correct: "เบอร์ 5", options: ["เบอร์ 10", "เบอร์ 7", "เบอร์ 21"] },
+            { player: "David Beckham (แมนเชสเตอร์ ยูไนเต็ด & อังกฤษ)", correct: "เบอร์ 7", options: ["เบอร์ 23", "เบอร์ 10", "เบอร์ 11"] },
+            { player: "Steven Gerrard (ลิเวอร์พูล)", correct: "เบอร์ 8", options: ["เบอร์ 4", "เบอร์ 7", "เบอร์ 10"] },
+            { player: "Frank Lampard (เชลซี)", correct: "เบอร์ 8", options: ["เบอร์ 11", "เบอร์ 10", "เบอร์ 6"] },
+            { player: "Thierry Henry (อาร์เซนอล)", correct: "เบอร์ 14", options: ["เบอร์ 9", "เบอร์ 10", "เบอร์ 11"] },
+            { player: "Ronaldinho (บาร์เซโลนา)", correct: "เบอร์ 10", options: ["เบอร์ 8", "เบอร์ 11", "เบอร์ 80"] },
+            { player: "Kevin De Bruyne (แมนเชสเตอร์ ซิตี้)", correct: "เบอร์ 17", options: ["เบอร์ 10", "เบอร์ 7", "เบอร์ 8"] },
+            { player: "Mohamed Salah (ลิเวอร์พูล)", correct: "เบอร์ 11", options: ["เบอร์ 7", "เบอร์ 9", "เบอร์ 10"] },
+            { player: "Bruno Fernandes (แมนเชสเตอร์ ยูไนเต็ด)", correct: "เบอร์ 8", options: ["เบอร์ 18", "เบอร์ 10", "เบอร์ 7"] },
+            { player: "Harry Kane (บาเยิร์น มิวนิก & อังกฤษ)", correct: "เบอร์ 9", options: ["เบอร์ 10", "เบอร์ 11", "เบอร์ 18"] },
+            { player: "Luka Modrić (เรอัล มาดริด)", correct: "เบอร์ 10", options: ["เบอร์ 19", "เบอร์ 14", "เบอร์ 8"] },
+            { player: "Trent Alexander-Arnold (ลิเวอร์พูล)", correct: "เบอร์ 66", options: ["เบอร์ 2", "เบอร์ 3", "เบอร์ 12"] },
+            { player: "Phil Foden (แมนเชสเตอร์ ซิตี้)", correct: "เบอร์ 47", options: ["เบอร์ 10", "เบอร์ 11", "เบอร์ 20"] },
+            { player: "Declan Rice (อาร์เซนอล)", correct: "เบอร์ 41", options: ["เบอร์ 4", "เบอร์ 5", "เบอร์ 6"] },
+            { player: "Jude Bellingham (เรอัล มาดริด)", correct: "เบอร์ 5", options: ["เบอร์ 10", "เบอร์ 22", "เบอร์ 8"] },
+            { player: "Zlatan Ibrahimović (ทีมชาติสวีเดน)", correct: "เบอร์ 10", options: ["เบอร์ 9", "เบอร์ 11", "เบอร์ 18"] }
+        ];
+
+        // 3. โหมดทายสโมสรนักเตะ (20 ข้อ)
+        const teamsData = [
+            { player: "Lionel Messi (สโมสรปัจจุบัน)", correct: "อินเตอร์ ไมอามี (Inter Miami)", options: ["บาร์เซโลนา", "ปารีส แซงต์-แชร์กแมง", "นีเวลส์ โอลด์ บอยส์"] },
+            { player: "Cristiano Ronaldo (สโมสรปัจจุบัน)", correct: "อัล นาสเซอร์ (Al Nassr)", options: ["เรอัล มาดริด", "ยูเวนตุส", "สปอร์ติง ลิสบอน"] },
+            { player: "Jude Bellingham (สโมสรปัจจุบัน)", correct: "เรอัล มาดริด (Real Madrid)", options: ["โบรุสเซีย ดอร์ทมุนด์", "แมนเชสเตอร์ ซิตี้", "ลิเวอร์พูล"] },
+            { player: "Cole Palmer (สโมสรปัจจุบัน)", correct: "เชลซี (Chelsea)", options: ["แมนเชสเตอร์ ซิตี้", "อาร์เซนอล", "แมนเชสเตอร์ ยูไนเต็ด"] },
+            { player: "Harry Kane (สโมสรปัจจุบัน)", correct: "บาเยิร์น มิวนิก (Bayern Munich)", options: ["ท็อตแนม ฮอตสเปอร์", "เลสเตอร์ ซิตี้", "เรอัล มาดริด"] },
+            { player: "Bukayo Saka (สโมสรปัจจุบัน)", correct: "อาร์เซนอล (Arsenal)", options: ["เชลซี", "แมนเชสเตอร์ ซิตี้", "ลิเวอร์พูล"] },
+            { player: "Thierry Henry (สโมสรสร้างชื่อที่สุด)", correct: "อาร์เซนอล (Arsenal)", options: ["บาร์เซโลนา", "ยูเวนตุส", "โมนาโก"] },
+            { player: "Steven Gerrard (สโมสรที่ค้าแข้งนานที่สุด)", correct: "ลิเวอร์พูล (Liverpool)", options: ["แอลเอ แกแลกซี", "แอสตัน วิลลา", "เรนเจอร์ส"] },
+            { player: "Frank Lampard (สโมสรสร้างชื่อที่สุด)", correct: "เชลซี (Chelsea)", options: ["เวสต์แฮม ยูไนเต็ด", "แมนเชสเตอร์ ซิตี้", "นิวยอร์ก ซิตี้"] },
+            { player: "David Beckham (สโมสรแรกในอาชีพค้าแข้ง)", correct: "แมนเชสเตอร์ ยูไนเต็ด (Man United)", options: ["เรอัล มาดริด", "เอซี มิลาน", "ปารีส แซงต์-แชร์กแมง"] },
+            { player: "Neymar Jr. (สโมสรปัจจุบัน)", correct: "ซานโตส", options: ["ปารีส แซงต์-แชร์กแมง", "บาร์เซโลนา","อัล ฮิลาล (Al Hilal)"] },
+            { player: "Erling Haaland (สโมสรในเยอรมนีก่อนย้ายมาอังกฤษ)", correct: "โบรุสเซีย ดอร์ทมุนด์ (Dortmund)", options: ["เรดบูลล์ ซัลซ์บวร์ก", "โมลด์", "บาเยิร์น มิวนิก"] },
+            { player: "Son Heung-min (สโมสรปัจจุบัน)", correct: "ท็อตแนม ฮอตสเปอร์ (Tottenham)", options: ["เลเวอร์คูเซน", "ฮัมบูร์ก", "ดอร์ทมุนด์"] },
+            { player: "Luis Suárez (สโมสรปัจจุบัน)", correct: "อินเตอร์ ไมอามี (Inter Miami)", options: ["บาร์เซโลนา", "ลิเวอร์พูล", "แอตเลติโก มาดริด"] },
+            { player: "Karim Benzema (สโมสรปัจจุบัน)", correct: "อัล อิตติฮัด (Al Ittihad)", options: ["เรอัล มาดริด", "โอลิมปิก ลียง", "ปารีส แซงต์-แชร์กแมง"] },
+            { player: "Ronaldinho (สโมสรที่คว้าบัลลงดอร์)", correct: "บาร์เซโลนา (Barcelona)", options: ["เอซี มิลาน", "ปารีส แซงต์-แชร์กแมง", "ฟลูมิเนนเซ่"] },
+            { player: "Zinedine Zidane (สโมสรสุดท้ายก่อนแขวนสตั๊ด)", correct: "เรอัล มาดริด (Real Madrid)", options: ["ยูเวนตุส", "บอร์โดซ์", "กานส์"] },
+            { player: "Kylian Mbappé (สโมสรปัจจุบัน)", correct: "เรอัล มาดริด (Real Madrid)", options: ["ปารีส แซงต์-แชร์กแมง", "โมนาโก", "ลิเวอร์พูล"] },
+            { player: "Kevin De Bruyne (สโมสรในพรีเมียร์ลีกสโมสรแรก)", correct: "เชลซี (Chelsea)", options: ["แมนเชสเตอร์ ซิตี้", "โวล์ฟสบวร์ก", "แวร์เดอร์ เบรเมน"] },
+            { player: "Mohamed Salah (สโมสรในอิตาลีก่อนย้ายมาลิเวอร์พูล)", correct: "โรม่า (Roma)", options: ["ฟิออเรนติน่า", "ยูเวนตุส", "อินเตอร์ มิลาน"] }
+        ];
+
+        // ================= ตัวแปรระบบควบคุมเกม =================
+        let currentMode = ''; // 'hints', 'numbers', 'teams'
+        let currentQuestionsList = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        // สลับและเข้าถึงหน้าจอต่างๆ
+        const menuScreen = document.getElementById('menu-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        
+        // Element ในหน้าเล่นเกม
+        const modeTitle = document.getElementById('mode-title');
+        const questionNumber = document.getElementById('question-number');
+        const scoreDisplay = document.getElementById('score-display');
+        const hintContentArea = document.getElementById('hint-content-area');
+        const optionsContainer = document.getElementById('options-container');
+        const nextButton = document.getElementById('next-button');
+
+        // ฟังก์ชันสุ่มอาเรย์ (Fisher-Yates Shuffle)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // เริ่มต้นทำแบบทดสอบตามโหมดที่เลือก
+        function initQuiz(mode) {
+            currentMode = mode;
+            currentQuestionIndex = 0;
+            score = 0;
+
+            if (mode === 'hints') {
+                modeTitle.innerText = "โหมดที่ 1: ทายชื่อนักเตะจากคำใบ้";
+                currentQuestionsList = shuffleArray([...hintsData]); // สุ่มคำถามทั้งหมด 100 ข้อ
+            } else if (mode === 'numbers') {
+                modeTitle.innerText = "โหมดที่ 2: แบบทดสอบทายเบอร์เสื้อ";
+                currentQuestionsList = shuffleArray([...numbersData]); // สุ่ม 20 ข้อ
+            } else if (mode === 'teams') {
+                modeTitle.innerText = "โหมดที่ 3: แบบทดสอบทายสโมสร";
+                currentQuestionsList = shuffleArray([...teamsData]); // สุ่ม 20 ข้อ
+            }
+
+            menuScreen.style.display = 'none';
+            resultScreen.style.display = 'none';
+            quizScreen.style.display = 'block';
+            
+            scoreDisplay.innerText = `คะแนน: 0`;
+            loadQuestion();
+        }
+
+        // โหลดเนื้อหาคำถามรายข้อ
+        function loadQuestion() {
+            nextButton.style.display = 'none';
+            optionsContainer.innerHTML = '';
+            
+            let q = currentQuestionsList[currentQuestionIndex];
+            questionNumber.innerText = `ข้อที่: ${currentQuestionIndex + 1}/${currentQuestionsList.length}`;
+
+            // จัดหน้าการแสดงผลคำใบ้ตามโหมด
+            if (currentMode === 'hints') {
+                hintContentArea.innerHTML = `
+                    <div class="hint-item"><strong>คำใบ้ร่างกาย/เอกลักษณ์:</strong> <span>${q.body}</span></div>
+                    <div class="hint-item"><strong>ฉายา/จุดเด่น:</strong> <span>${q.feature}</span></div>
+                    <div><span class="country-badge">สัญชาติ: ${q.country}</span></div>
+                `;
+            } else if (currentMode === 'numbers') {
+                hintContentArea.innerHTML = `
+                    <div class="hint-item" style="text-align:center; font-size:18px; margin:10px 0;">
+                        นักฟุตบอลคนนี้สวม <strong>เสื้อหมายเลขอะไร?</strong>
+                    </div>
+                    <div class="hint-item" style="text-align:center; font-size:22px; color:var(--primary);">
+                        <strong>👉 ${q.player} 👈</strong>
+                    </div>
+                `;
+            } else if (currentMode === 'teams') {
+                hintContentArea.innerHTML = `
+                    <div class="hint-item" style="text-align:center; font-size:18px; margin:10px 0;">
+                        นักฟุตบอลคนนี้เล่นให้กับ <strong>สโมสรใด?</strong>
+                    </div>
+                    <div class="hint-item" style="text-align:center; font-size:22px; color:var(--primary);">
+                        <strong>👉 ${q.player} 👈</strong>
+                    </div>
+                `;
+            }
+
+            // เตรียมและสุ่มช้อยส์
+            let choices = [q.correct, ...q.options];
+            shuffleArray(choices);
+
+            // แสดงช้อยส์
+            choices.forEach(opt => {
+                const button = document.createElement('button');
+                button.innerText = opt;
+                button.classList.add('btn-option');
+                button.addEventListener('click', () => selectAnswer(button, opt));
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        // จัดการเมื่อกดเลือกคำตอบ
+        function selectAnswer(selectedButton, selectedOption) {
+            let q = currentQuestionsList[currentQuestionIndex];
+            let isCorrect = selectedOption === q.correct;
+
+            if (isCorrect) {
+                selectedButton.classList.add('correct');
+                score++;
+                scoreDisplay.innerText = `คะแนน: ${score}`;
+            } else {
+                selectedButton.classList.add('incorrect');
+                // แสดงข้อที่ถูกสีเขียวให้เห็น
+                Array.from(optionsContainer.children).forEach(btn => {
+                    if (btn.innerText === q.correct) {
+                        btn.classList.add('correct');
+                    }
+                });
+            }
+
+            // ล็อกปุ่ม
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.disabled = true;
+            });
+
+            nextButton.style.display = 'block';
+        }
+
+        // เปลี่ยนข้อถัดไป
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < currentQuestionsList.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // หน้าสรุปคะแนนหลังเล่นจบแต่ละโหมด
+        function showResults() {
+            quizScreen.style.display = 'none';
+            resultScreen.style.display = 'block';
+            
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('total-score-pool').innerText = currentQuestionsList.length;
+
+            let feedbackBtn = document.getElementById('btn-next-flow');
+
+            // ปรับแต่งข้อความและปุ่มตามโหมดที่เพิ่งเล่นจบ
+            if (currentMode === 'hints') {
+                document.getElementById('result-title').innerText = "จบโหมดคำใบ้นักเตะ! 🏆";
+                document.getElementById('feedback-text').innerText = "คุณผ่านด่านการทายใจนักเตะ 100 ข้อเสร็จสิ้นแล้ว! ลุยต่อด่านถัดไปเพื่อท้าทายตนเอง";
+                feedbackBtn.innerText = "ทายต่อ (โหมดทายเบอร์เสื้อ) ➔";
+                feedbackBtn.style.display = "block";
+            } else if (currentMode === 'numbers') {
+                document.getElementById('result-title').innerText = "จบโหมดทายเบอร์เสื้อ! 🔢";
+                document.getElementById('feedback-text').innerText = "ทายเบอร์เสื้อเสร็จเรียบร้อย! ด่านต่อไปด่านสุดท้าย มาลองทายสโมสรกัน";
+                feedbackBtn.innerText = "ทายต่อ (โหมดทายสโมสร) ➔";
+                feedbackBtn.style.display = "block";
+            } else if (currentMode === 'teams') {
+                document.getElementById('result-title').innerText = "ยินดีด้วย คุณพิชิตครบทุกโหมด! 👑";
+                document.getElementById('feedback-text').innerText = "คุณคือสุดยอดกูรูลูกหนังตัวจริงเสียงจริงที่ผ่านครบทุกชุดทดสอบทดสอบ!";
+                feedbackBtn.style.display = "none"; // จอมโหมดสุดท้ายไม่มีปุ่มไปต่อ
+            }
+        }
+
+        // ระบบเปลี่ยนโหมดอัตโนมัติเมื่อกด "ทายต่อ"
+        function goToNextFlow() {
+            if (currentMode === 'hints') {
+                initQuiz('numbers');
+            } else if (currentMode === 'numbers') {
+                initQuiz('teams');
+            }
+        }
+
+        // ย้อนกลับหน้าแรก
+        function backToHome() {
+            resultScreen.style.display = 'none';
+            quizScreen.style.display = 'none';
+            menuScreen.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
